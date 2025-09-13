@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Code Learning and Debugging Assistant</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin-bottom: 30px; }
+        textarea { width: 100%; height: 100px; }
+        button { margin-top: 10px; padding: 10px 20px; }
+        .result { margin-top: 10px; padding: 10px; background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>AI-Powered Code Learning and Debugging Assistant</h1>
+
+    <div class="section">
+        <h2>Code Analysis and Explanation</h2>
+        <textarea id="codeInput" placeholder="Enter your code here..."></textarea>
+        <button onclick="analyzeCode()">Analyze Code</button>
+        <div id="analysisResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>Error Detection and Debugging Suggestions</h2>
+        <textarea id="errorCodeInput" placeholder="Enter your code here..."></textarea>
+        <button onclick="detectErrors()">Detect Errors</button>
+        <div id="errorResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>Generate Programming Exercise</h2>
+        <select id="difficultySelect">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+        </select>
+        <button onclick="generateExercise()">Generate Exercise</button>
+        <div id="exerciseResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>Interactive Tutorial</h2>
+        <button onclick="getTutorial()">Get Tutorial</button>
+        <div id="tutorialResult" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        async function analyzeCode() {
+            const code = document.getElementById('codeInput').value;
+            const response = await fetch(`${API_BASE}/analyze_code`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code })
+            });
+            const data = await response.json();
+            document.getElementById('analysisResult').innerText = data.explanation;
+        }
+
+        async function detectErrors() {
+            const code = document.getElementById('errorCodeInput').value;
+            const response = await fetch(`${API_BASE}/detect_errors`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code })
+            });
+            const data = await response.json();
+            document.getElementById('errorResult').innerText = `Errors: ${data.errors.join(', ')}\nSuggestions: ${data.suggestions.join(', ')}`;
+        }
+
+        async function generateExercise() {
+            const difficulty = document.getElementById('difficultySelect').value;
+            const response = await fetch(`${API_BASE}/generate_exercise`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ difficulty })
+            });
+            const data = await response.json();
+            document.getElementById('exerciseResult').innerText = data.exercise;
+        }
+
+        async function getTutorial() {
+            const response = await fetch(`${API_BASE}/tutorial`);
+            const data = await response.json();
+            const tutorialHtml = data.tutorial.map(step => `<p>Step ${step.step_number}: ${step.instruction}</p>`).join('');
+            document.getElementById('tutorialResult').innerHTML = tutorialHtml;
+        }
+    </script>
+</body>
+</html>
